@@ -1,460 +1,141 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Tokyo Journey | 東京專屬行程</title>
-  <!-- Google Fonts: Inter & Noto Sans TC -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <style>
-    :root {
-      /* 霧藍與達成灰色調配色 */
-      --fog-blue-dark: #354E61;
-      --fog-blue: #4A6B82;
-      --fog-blue-light: #708EAA;
-      --fog-blue-soft: #EBF1F5;
-      
-      --stone-gray: #8E9CA8;
-      --stone-gray-light: #CAD3DA;
-      --bg-gray: #F4F6F8;
-      --card-white: #FFFFFF;
-      
-      --text-main: #243038;
-      --text-muted: #6B7C8A;
-      --accent: #D98880; /* 低彩度點綴色 */
-      --border: #E2E7EB;
-      --shadow: 0 4px 16px rgba(53, 78, 97, 0.06);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background-color: var(--bg-gray);
-      color: var(--text-main);
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
-    }
-
-    /* 手機容器最大寬度模擬 */
-    .app-container {
-      width: 100%;
-      max-width: 480px;
-      min-height: 100vh;
-      background: var(--bg-gray);
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      padding-bottom: 84px;
-    }
-
-    /* 頂部 Header */
-    header {
-      background: var(--card-white);
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .header-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--fog-blue-dark);
-      letter-spacing: 0.5px;
-    }
-    .header-badge {
-      background: var(--fog-blue-soft);
-      color: var(--fog-blue);
-      font-size: 0.75rem;
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-weight: 600;
-    }
-
-    /* 頁面內容切換 */
-    .tab-view {
-      display: none;
-      padding: 16px;
-      animation: fadeIn 0.25s ease-in-out;
-    }
-    .tab-view.active {
-      display: block;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* 純色塊卡片簡約設計 */
-    .card {
-      background: var(--card-white);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-    }
-
-    .card-accent {
-      background: var(--fog-blue);
-      color: white;
-      border: none;
-    }
-
-    /* ================= 1. 航班頁面 ================= */
-    .flight-card {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .flight-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-    }
-    .flight-badge {
-      background: var(--fog-blue);
-      color: white;
-      font-size: 0.75rem;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-weight: 600;
-    }
-    .flight-route {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 8px 0;
-    }
-    .airport-box {
-      text-align: center;
-    }
-    .airport-code {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--fog-blue-dark);
-    }
-    .airport-detail {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-    .flight-time {
-      font-size: 1.1rem;
-      font-weight: 600;
-      margin-top: 2px;
-    }
-    .plane-icon {
-      color: var(--stone-gray);
-      transform: rotate(90deg);
-    }
-    .terminal-tag {
-      display: inline-block;
-      margin-top: 4px;
-      background: var(--fog-blue-soft);
-      color: var(--fog-blue);
-      font-size: 0.75rem;
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-weight: 500;
-    }
-
-    /* ================= 2. 行程頁面 ================= */
-    .day-selector {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 12px;
-      scrollbar-width: none;
-    }
-    .day-selector::-webkit-scrollbar { display: none; }
-    .day-chip {
-      padding: 8px 14px;
-      background: var(--card-white);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--text-muted);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.2s;
-    }
-    .day-chip.active {
-      background: var(--fog-blue);
-      color: white;
-      border-color: var(--fog-blue);
-    }
-
-    .timeline-item {
-      position: relative;
-      padding-left: 24px;
-      margin-bottom: 18px;
-    }
-    .timeline-item::before {
-      content: '';
-      position: absolute;
-      left: 6px;
-      top: 10px;
-      bottom: -18px;
-      width: 2px;
-      background: var(--stone-gray-light);
-    }
-    .timeline-item:last-child::before {
-      display: none;
-    }
-    .timeline-dot {
-      position: absolute;
-      left: 0;
-      top: 6px;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--fog-blue);
-      border: 3px solid var(--card-white);
-      box-shadow: 0 0 0 1px var(--fog-blue);
-    }
-
-    .place-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 4px;
-    }
-    .place-title {
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-    .place-address {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .transit-box {
-      background: var(--fog-blue-soft);
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      color: var(--fog-blue-dark);
-      margin: 8px 0;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .btn-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .btn-action {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--fog-blue);
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      text-decoration: none;
-    }
-    .btn-action:hover {
-      background: var(--bg-gray);
-    }
-
-    /* ================= 3. 購物頁面 ================= */
-    .shop-input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .input-field {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.9rem;
-      background: var(--card-white);
-      color: var(--text-main);
-    }
-    .input-field:focus {
-      outline: none;
-      border-color: var(--fog-blue);
-    }
-    .btn-primary {
-      background: var(--fog-blue);
-      color: white;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-    .shop-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px;
-      background: var(--card-white);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-bottom: 8px;
-    }
-    .shop-item.checked .shop-title {
-      text-decoration: line-through;
-      color: var(--stone-gray);
-    }
-    .checkbox {
-      width: 20px;
-      height: 20px;
-      accent-color: var(--fog-blue);
-      cursor: pointer;
-    }
-    .shop-info {
-      flex: 1;
-    }
-    .shop-title {
-      font-size: 0.95rem;
-      font-weight: 500;
-    }
-    .shop-meta {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    /* ================= 4. 工具頁面 ================= */
-    .tool-section-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--fog-blue-dark);
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .weather-widget {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .weather-temp {
-      font-size: 1.8rem;
-      font-weight: 700;
-      color: var(--fog-blue);
-    }
-    .weather-desc {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .calc-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    /* 底部導航 Bar */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      width: 100%;
-      max-width: 480px;
-      background: var(--card-white);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 0 12px 0;
-      z-index: 100;
-    }
-    .nav-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      background: none;
-      border: none;
-      color: var(--stone-gray);
-      font-size: 0.75rem;
-      font-weight: 500;
-      cursor: pointer;
-      width: 25%;
-    }
-    .nav-item.active {
-      color: var(--fog-blue);
-    }
-
-    /* 編輯 Modal */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(36, 48, 56, 0.4);
-      z-index: 200;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-    }
-    .modal-overlay.active {
-      display: flex;
-    }
-    .modal-card {
-      background: white;
-      width: 100%;
-      max-width: 400px;
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Tokyo Journey | 東京專屬行程</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+:root{
+  --fog-blue-dark:#354E61; --fog-blue:#4A6B82; --fog-blue-light:#708EAA; --fog-blue-soft:#EBF1F5;
+  --stone-gray:#8E9CA8; --stone-gray-light:#CAD3DA; --bg-gray:#F4F6F8; --card-white:#FFFFFF;
+  --text-main:#243038; --text-muted:#6B7C8A; --accent:#D98880; --border:#E2E7EB;
+  --shadow:0 4px 16px rgba(53,78,97,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter','Noto Sans TC',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg-gray);color:var(--text-main);display:flex;justify-content:center;min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app-container{width:100%;max-width:560px;min-height:100vh;background:var(--bg-gray);display:flex;flex-direction:column;position:relative;padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+header{background:var(--card-white);padding:16px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center}
+.header-title{font-size:1.15rem;font-weight:700;color:var(--fog-blue-dark);letter-spacing:.5px}
+.header-badge{background:var(--fog-blue-soft);color:var(--fog-blue);font-size:.75rem;padding:4px 10px;border-radius:20px;font-weight:600}
+.tab-view{display:none;padding:16px;animation:fadeIn .25s ease-in-out}
+.tab-view.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.tab-view{animation:none}.progress-fill{transition:none}}
+.card{background:var(--card-white);border-radius:12px;padding:16px;margin-bottom:14px;border:1px solid var(--border);box-shadow:var(--shadow)}
+/* 航班 */
+.flight-card{display:flex;flex-direction:column;gap:12px}
+.flight-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:8px;gap:8px;flex-wrap:wrap}
+.flight-badge{background:var(--fog-blue);color:#fff;font-size:.75rem;padding:3px 8px;border-radius:6px;font-weight:600}
+.flight-date{font-size:.85rem;color:var(--text-muted);font-weight:500}
+.flight-route{display:flex;justify-content:space-between;align-items:center;margin:8px 0;gap:8px}
+.airport-box{text-align:center;min-width:96px}
+.airport-code{font-size:1.5rem;font-weight:700;color:var(--fog-blue-dark)}
+.airport-detail{font-size:.8rem;color:var(--text-muted)}
+.flight-time{font-size:1.1rem;font-weight:600;margin-top:2px}
+.plane-icon{color:var(--stone-gray);transform:rotate(90deg)}
+.flight-mid{text-align:center;font-size:.75rem;color:var(--stone-gray)}
+.terminal-tag{display:inline-block;margin-top:4px;background:var(--fog-blue-soft);color:var(--fog-blue);font-size:.75rem;padding:2px 8px;border-radius:4px;font-weight:500;white-space:nowrap}
+/* 行程 */
+.day-selector{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.day-chip{padding:8px 14px;min-height:38px;background:var(--card-white);border:1px solid var(--border);border-radius:20px;font-size:.85rem;font-weight:500;color:var(--text-muted);white-space:nowrap;transition:all .2s}
+.day-chip.active{background:var(--fog-blue);color:#fff;border-color:var(--fog-blue)}
+.day-heading{font-size:.95rem;font-weight:700;color:var(--fog-blue-dark);margin:2px 0 12px}
+.timeline-item{position:relative;padding-left:24px;margin-bottom:18px}
+.timeline-item::before{content:'';position:absolute;left:6px;top:10px;bottom:-18px;width:2px;background:var(--stone-gray-light)}
+.timeline-item:last-child::before{display:none}
+.timeline-dot{position:absolute;left:0;top:6px;width:14px;height:14px;border-radius:50%;background:var(--fog-blue);border:3px solid var(--card-white);box-shadow:0 0 0 1px var(--fog-blue)}
+.place-title{font-size:1rem;font-weight:600;color:var(--text-main);overflow-wrap:anywhere}
+.place-address{font-size:.8rem;color:var(--text-muted);margin:4px 0 8px;display:flex;align-items:flex-start;gap:4px;overflow-wrap:anywhere}
+.place-address svg{flex:none;margin-top:1px}
+.transit-box{background:var(--fog-blue-soft);padding:8px 12px;border-radius:6px;font-size:.8rem;color:var(--fog-blue-dark);margin:8px 0;display:flex;align-items:flex-start;gap:6px;line-height:1.55;overflow-wrap:anywhere}
+.transit-box svg{flex:none;margin-top:2px}
+.btn-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.btn-action{background:transparent;border:1px solid var(--border);color:var(--fog-blue);padding:6px 12px;min-height:36px;border-radius:6px;font-size:.78rem;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:4px;text-decoration:none}
+.btn-action:hover{background:var(--bg-gray)}
+.btn-action.icon-only{border:none;padding:6px;min-width:36px;color:var(--stone-gray)}
+/* 表單與清單 */
+.shop-input-group{display:flex;flex-direction:column;gap:8px}
+.input-field{width:100%;padding:10px 12px;min-height:42px;border:1px solid var(--border);border-radius:8px;font-size:.92rem;background:var(--card-white);color:var(--text-main)}
+.input-field:focus{outline:2px solid var(--fog-blue-light);outline-offset:1px;border-color:var(--fog-blue)}
+.btn-primary{background:var(--fog-blue);color:#fff;border:none;padding:10px 16px;min-height:42px;border-radius:8px;font-weight:600;font-size:.9rem;display:flex;align-items:center;justify-content:center;gap:6px;width:100%}
+.btn-primary:hover{background:var(--fog-blue-dark)}
+.shop-item{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--card-white);border:1px solid var(--border);border-radius:8px;margin-bottom:8px}
+.shop-item.checked .shop-title{text-decoration:line-through;color:var(--stone-gray)}
+.check-label{display:flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;cursor:pointer;flex:none}
+.checkbox{width:20px;height:20px;accent-color:var(--fog-blue);cursor:pointer}
+.shop-info{flex:1;min-width:0}
+.shop-title{font-size:.95rem;font-weight:500;overflow-wrap:anywhere}
+.shop-meta{font-size:.8rem;color:var(--text-muted);margin-top:2px;overflow-wrap:anywhere}
+.empty{text-align:center;color:var(--text-muted);padding:24px 16px;font-size:.9rem}
+/* 工具 */
+.tool-section-title{font-size:.95rem;font-weight:700;color:var(--fog-blue-dark);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.weather-widget{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.weather-temp{font-size:1.8rem;font-weight:700;color:var(--fog-blue)}
+.weather-desc{font-size:.85rem;color:var(--text-muted);line-height:1.6}
+.calc-row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.calc-row .input-field{flex:1;min-width:0}
+.note{font-size:.78rem;color:var(--text-muted);line-height:1.6;margin-bottom:10px}
+/* 記帳與行李 */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px}
+.form-grid .full{grid-column:1/-1}
+.form-label{font-size:.8rem;color:var(--text-muted);margin-bottom:4px;display:block}
+.tag{display:inline-block;background:var(--fog-blue-soft);color:var(--fog-blue);font-size:.7rem;padding:2px 7px;border-radius:10px;font-weight:500;vertical-align:middle;white-space:nowrap}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.summary-item{background:var(--fog-blue-soft);border-radius:8px;padding:12px;min-width:0}
+.summary-item span{display:block;font-size:.75rem;color:var(--text-muted);margin-bottom:4px}
+.summary-item strong{font-size:1.12rem;color:var(--fog-blue-dark);overflow-wrap:anywhere}
+.breakdown{font-size:.86rem;line-height:1.75;margin-top:12px;color:var(--text-main);overflow-wrap:anywhere}
+.breakdown h4{font-size:.85rem;color:var(--fog-blue-dark);margin:10px 0 2px}
+.breakdown h4:first-child{margin-top:0}
+.amount-box{text-align:right;flex:none}
+.amount-main{font-weight:700;color:var(--fog-blue-dark);white-space:nowrap}
+.progress-wrap{height:10px;background:var(--fog-blue-soft);border-radius:10px;overflow:hidden;margin:8px 0 2px}
+.progress-fill{height:100%;width:0;background:var(--fog-blue);border-radius:10px;transition:width .3s ease}
+.progress-text{font-size:.92rem;font-weight:600;color:var(--fog-blue-dark)}
+/* 底部導航 */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:var(--card-white);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:6px 2px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:100}
+.nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;color:var(--stone-gray);font-size:.7rem;font-weight:500;flex:1;min-height:48px;padding:4px 0;border-radius:8px}
+.nav-item.active{color:var(--fog-blue);background:var(--fog-blue-soft)}
+/* Modal / Toast */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(36,48,56,.45);z-index:200;justify-content:center;align-items:center;padding:20px}
+.modal-overlay.active{display:flex}
+.modal-card{background:#fff;width:100%;max-width:400px;max-height:88vh;overflow-y:auto;border-radius:12px;padding:20px;box-shadow:0 10px 25px rgba(0,0,0,.15)}
+.modal-title{font-weight:700;font-size:1.1rem;color:var(--fog-blue-dark);margin-bottom:12px}
+.modal-fields{display:flex;flex-direction:column;gap:6px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.modal-actions .btn-primary{width:auto}
+.btn-danger{background:var(--accent);color:#fff;border:none;padding:10px 16px;min-height:42px;border-radius:8px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(12px);background:var(--fog-blue-dark);color:#fff;font-size:.86rem;padding:10px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:all .25s;z-index:300;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:380px){
+  .airport-box{min-width:82px}
+  .summary-grid{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .form-grid .full{grid-column:auto}
+}
+</style>
 </head>
 <body>
-
 <div class="app-container">
-  <!-- 頂部 Bar -->
   <header>
     <div class="header-title">TOKYO TRIP</div>
     <div class="header-badge">6 DAYS</div>
   </header>
 
-  <!-- ================= 頁籤 1: 航班 ================= -->
+  <!-- 頁籤 1: 航班 -->
   <div id="tab-flight" class="tab-view active">
-    <!-- 去程航班 -->
     <div class="card flight-card">
       <div class="flight-header">
         <span class="flight-badge">去程 FLIGHT 1</span>
-        <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;">D1 · 1/6 (三)</span>
+        <span class="flight-date">D1 · 1/6 (三)</span>
       </div>
       <div class="flight-route">
         <div class="airport-box">
@@ -463,41 +144,40 @@
           <span class="terminal-tag">第一航廈 (T1)</span>
           <div class="flight-time">14:25</div>
         </div>
-        <div style="text-align: center;">
-          <div style="font-size: 0.75rem; color: var(--stone-gray); margin-bottom: 2px;">TR874</div>
+        <div class="flight-mid">
+          <div>TR874</div>
           <i data-lucide="plane" class="plane-icon"></i>
-          <div style="font-size: 0.7rem; color: var(--stone-gray); margin-top: 2px;">3h 5m</div>
+          <div>3h 5m</div>
         </div>
         <div class="airport-box">
           <div class="airport-code">NRT</div>
           <div class="airport-detail">成田機場</div>
-          <span class="terminal-tag">國際到達</span>
+          <span class="terminal-tag">第一航廈 (T1)</span>
           <div class="flight-time">18:30</div>
         </div>
       </div>
       <div class="transit-box">
-        <i data-lucide="bus" style="width: 16px;"></i>
+        <i data-lucide="bus" style="width:16px;"></i>
         <span>入城：LBC巴士 ➡️ 東京站 🔀 JR山手線 ➡️ 秋葉原站</span>
       </div>
     </div>
 
-    <!-- 回程航班 -->
     <div class="card flight-card">
       <div class="flight-header">
-        <span class="flight-badge" style="background: var(--fog-blue-light);">回程 FLIGHT 2</span>
-        <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;">D6 · 1/11 (一)</span>
+        <span class="flight-badge" style="background:var(--fog-blue-light);">回程 FLIGHT 2</span>
+        <span class="flight-date">D6 · 1/11 (一)</span>
       </div>
       <div class="flight-route">
         <div class="airport-box">
           <div class="airport-code">NRT</div>
           <div class="airport-detail">成田機場</div>
-          <span class="terminal-tag">請依航司公告</span>
+          <span class="terminal-tag">第一航廈 (T1)</span>
           <div class="flight-time">12:50</div>
         </div>
-        <div style="text-align: center;">
-          <div style="font-size: 0.75rem; color: var(--stone-gray); margin-bottom: 2px;">MM621</div>
+        <div class="flight-mid">
+          <div>MM621</div>
           <i data-lucide="plane" class="plane-icon"></i>
-          <div style="font-size: 0.7rem; color: var(--stone-gray); margin-top: 2px;">4h 25m</div>
+          <div>4h 25m</div>
         </div>
         <div class="airport-box">
           <div class="airport-code">TPE</div>
@@ -507,391 +187,668 @@
         </div>
       </div>
       <div class="transit-box">
-        <i data-lucide="train" style="width: 16px;"></i>
-        <span>去機場：JR山手線 ➡️ 日暮里站 🔀 Skyliner ➡️ 成田機場</span>
+        <i data-lucide="train" style="width:16px;"></i>
+        <span>去機場：JR山手線 ➡️ 日暮里站 🔀 Skyliner ➡️ 成田機場第一航廈 (T1)</span>
       </div>
     </div>
   </div>
 
-  <!-- ================= 頁籤 2: 行程 ================= -->
+  <!-- 頁籤 2: 行程 -->
   <div id="tab-itinerary" class="tab-view">
-    <!-- 天數切換 -->
-    <div class="day-selector" id="daySelector">
-      <!-- 動態生成 Day Chips -->
-    </div>
-
-    <!-- 行程時間軸清單 -->
+    <div class="day-selector" id="daySelector"></div>
+    <div class="day-heading" id="dayHeading"></div>
     <div id="itineraryList"></div>
   </div>
 
-  <!-- ================= 頁籤 3: 購物 ================= -->
+  <!-- 頁籤 3: 購物 -->
   <div id="tab-shopping" class="tab-view">
     <div class="card">
       <div class="shop-input-group">
-        <input type="text" id="shopItemName" class="input-field" placeholder="商品名稱 (例：合利他命 EX Plus)">
-        <div style="display: flex; gap: 8px;">
-          <input type="number" id="shopItemQty" class="input-field" style="width: 100px;" value="1" min="1">
-          <input type="text" id="shopItemNote" class="input-field" placeholder="備註/代購人 (例：幫媽媽買 270錠)">
+        <input type="text" id="shopItemName" class="input-field" placeholder="商品名稱 (例：合利他命 EX Plus)" aria-label="商品名稱">
+        <div style="display:flex;gap:8px;">
+          <input type="number" id="shopItemQty" class="input-field" style="width:100px;flex:none;" value="1" min="1" aria-label="數量">
+          <input type="text" id="shopItemNote" class="input-field" placeholder="備註/代購人 (例：幫媽媽買 270錠)" aria-label="備註">
         </div>
-        <button class="btn-primary" onclick="addShoppingItem()">
-          <i data-lucide="plus" style="width: 16px;"></i> 新增至購物清單
-        </button>
+        <button class="btn-primary" onclick="addShoppingItem()"><i data-lucide="plus" style="width:16px;"></i> 新增至購物清單</button>
       </div>
     </div>
-
     <div id="shoppingListContainer"></div>
   </div>
 
-  <!-- ================= 頁籤 4: 工具 ================= -->
-  <div id="tab-tools" class="tab-view">
-    <!-- 東京天氣 Widget -->
-    <div class="card">
-      <div class="tool-section-title">
-        <i data-lucide="cloud-sun" style="width: 18px;"></i> 東京即時天氣 (Tokyo)
+  <!-- 頁籤 4: 記帳 -->
+  <div id="tab-expenses" class="tab-view">
+    <div class="card" id="expenseFormCard">
+      <div class="tool-section-title"><i data-lucide="wallet" style="width:18px;"></i> <span id="expFormTitle">新增花費</span></div>
+      <div class="form-grid">
+        <div class="full"><label class="form-label" for="expName">花費名稱</label><input type="text" id="expName" class="input-field" placeholder="例：淺草午餐"></div>
+        <div><label class="form-label" for="expAmount">金額</label><input type="number" id="expAmount" class="input-field" min="0" step="any" inputmode="decimal" placeholder="0"></div>
+        <div><label class="form-label" for="expCurrency">幣別</label>
+          <select id="expCurrency" class="input-field">
+            <option value="JPY">日圓 JPY</option><option value="TWD">台幣 TWD</option>
+            <option value="USD">美元 USD</option><option value="EUR">歐元 EUR</option><option value="KRW">韓元 KRW</option>
+          </select>
+        </div>
+        <div><label class="form-label" for="expPayer">付款人</label><input type="text" id="expPayer" class="input-field" placeholder="例：我"></div>
+        <div><label class="form-label" for="expCategory">消費分類</label>
+          <select id="expCategory" class="input-field">
+            <option>餐飲</option><option>交通</option><option>住宿</option><option>購物</option>
+            <option>景點門票</option><option>娛樂</option><option>醫療</option><option>其他</option>
+          </select>
+        </div>
+        <div class="full"><label class="form-label" for="expDate">日期</label><input type="date" id="expDate" class="input-field"></div>
       </div>
+      <button class="btn-primary" id="expSubmitBtn" style="margin-top:12px;" onclick="saveExpense()">新增花費</button>
+      <button class="btn-action" id="expCancelBtn" style="width:100%;margin-top:8px;display:none;" onclick="cancelEditExpense()">取消編輯</button>
+    </div>
+
+    <div class="card">
+      <div class="tool-section-title"><i data-lucide="calculator" style="width:18px;"></i> 花費總覽</div>
+      <div class="summary-grid">
+        <div class="summary-item"><span>總支出（約台幣）</span><strong id="expenseTotal">NT$0</strong></div>
+        <div class="summary-item"><span>每人平均分攤（約台幣）</span><strong id="expensePerPerson">NT$0</strong></div>
+      </div>
+      <label class="form-label" for="expenseSplitCount">平均分攤人數</label>
+      <input type="number" id="expenseSplitCount" class="input-field" min="1" value="2" oninput="renderExpenseSummary()">
+      <div id="expenseBreakdown" class="breakdown"></div>
+      <div class="note" style="margin:10px 0 0;">台幣金額依參考匯率估算（1 JPY ≈ 0.215 TWD、1 USD ≈ 32 TWD、1 EUR ≈ 35 TWD、1 KRW ≈ 0.023 TWD），實際以刷卡／換匯金額為準。</div>
+    </div>
+
+    <div id="expenseList"></div>
+  </div>
+
+  <!-- 頁籤 5: 行李準備 -->
+  <div id="tab-packing" class="tab-view">
+    <div class="card">
+      <div class="tool-section-title"><i data-lucide="luggage" style="width:18px;"></i> 打包進度</div>
+      <div class="progress-text" id="packingProgressText">已打包 0 / 0 項（0%）</div>
+      <div class="progress-wrap" role="progressbar" aria-label="打包進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="packingProgressBar">
+        <div class="progress-fill" id="packingProgressFill"></div>
+      </div>
+    </div>
+
+    <div class="card" id="packingFormCard">
+      <div class="tool-section-title"><i data-lucide="plus" style="width:18px;"></i> <span id="packFormTitle">新增物品</span></div>
+      <div class="form-grid">
+        <div class="full"><label class="form-label" for="packName">物品名稱</label><input type="text" id="packName" class="input-field" placeholder="例：護照"></div>
+        <div><label class="form-label" for="packCategory">分類</label>
+          <select id="packCategory" class="input-field">
+            <option>證件</option><option>衣物</option><option>盥洗用品</option>
+            <option>電子產品</option><option>藥品</option><option>其他</option>
+          </select>
+        </div>
+        <div><label class="form-label" for="packQty">數量</label><input type="number" id="packQty" class="input-field" min="1" value="1"></div>
+        <div class="full"><label class="form-label" for="packNote">備註</label><input type="text" id="packNote" class="input-field" placeholder="例：放在隨身包"></div>
+      </div>
+      <button class="btn-primary" id="packSubmitBtn" style="margin-top:12px;" onclick="savePackingItem()">新增物品</button>
+      <button class="btn-action" id="packCancelBtn" style="width:100%;margin-top:8px;display:none;" onclick="cancelEditPackingItem()">取消編輯</button>
+    </div>
+
+    <div id="packingList"></div>
+  </div>
+
+  <!-- 頁籤 6: 工具 -->
+  <div id="tab-tools" class="tab-view">
+    <div class="card">
+      <div class="tool-section-title"><i data-lucide="cloud-sun" style="width:18px;"></i> 東京冬季穿著參考</div>
       <div class="weather-widget">
         <div>
-          <div class="weather-temp" id="weatherTemp">9°C</div>
-          <div class="weather-desc" id="weatherDesc">冬季晴朗 · 體感微乾冷</div>
+          <div class="weather-temp">約 9°C</div>
+          <div class="weather-desc">冬季晴朗 · 體感微乾冷</div>
         </div>
-        <div style="text-align: right;">
-          <div style="font-size: 0.85rem; font-weight: 500;">降雨率：10%</div>
-          <div style="font-size: 0.75rem; color: var(--stone-gray); margin-top: 4px;">建議穿著：發熱衣+防風大衣</div>
+        <div class="weather-desc" style="text-align:right;">
+          <div style="font-weight:500;color:var(--text-main);">建議穿著：發熱衣＋防風大衣</div>
+          <div>出發前請再查看最新天氣預報</div>
         </div>
       </div>
     </div>
 
-    <!-- 即時匯率計算機 -->
     <div class="card">
-      <div class="tool-section-title">
-        <i data-lucide="calculator" style="width: 18px;"></i> 日圓 / 台幣 換算 (JPY ⇄ TWD)
-      </div>
-      <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;">當前匯率參考：1 JPY ≈ 0.215 TWD</div>
-      <div class="calc-row">
-        <input type="number" id="jpyInput" class="input-field" placeholder="日幣 JPY (¥)" oninput="calcCurrency('jpy')">
-      </div>
-      <div class="calc-row">
-        <input type="number" id="twdInput" class="input-field" placeholder="台幣 TWD ($)" oninput="calcCurrency('twd')">
-      </div>
+      <div class="tool-section-title"><i data-lucide="calculator" style="width:18px;"></i> 日圓 / 台幣 換算 (JPY ⇄ TWD)</div>
+      <div class="note">匯率參考：1 JPY ≈ 0.215 TWD</div>
+      <div class="calc-row"><input type="number" id="jpyInput" class="input-field" placeholder="日幣 JPY (¥)" inputmode="decimal" oninput="calcCurrency('jpy')" aria-label="日幣金額"></div>
+      <div class="calc-row"><input type="number" id="twdInput" class="input-field" placeholder="台幣 TWD ($)" inputmode="decimal" oninput="calcCurrency('twd')" aria-label="台幣金額"></div>
     </div>
 
-    <!-- AA 分帳工具 -->
     <div class="card">
-      <div class="tool-section-title">
-        <i data-lucide="users" style="width: 18px;"></i> AA 輕鬆分帳
-      </div>
+      <div class="tool-section-title"><i data-lucide="users" style="width:18px;"></i> AA 輕鬆分帳</div>
       <div class="calc-row">
-        <input type="number" id="billTotal" class="input-field" placeholder="總金額 (JPY)">
-        <input type="number" id="billPeople" class="input-field" style="width: 110px;" placeholder="分攤人數" value="2" min="1">
+        <input type="number" id="billTotal" class="input-field" placeholder="總金額 (JPY)" inputmode="decimal" aria-label="總金額日幣">
+        <input type="number" id="billPeople" class="input-field" style="width:110px;flex:none;" placeholder="分攤人數" value="2" min="1" aria-label="分攤人數">
       </div>
       <button class="btn-primary" onclick="calcSplitBill()">計算每人應付</button>
-      <div id="splitResult" style="margin-top: 10px; font-size: 0.9rem; font-weight: 600; color: var(--fog-blue); display: none;"></div>
+      <div id="splitResult" style="margin-top:10px;font-size:.92rem;font-weight:600;color:var(--fog-blue);display:none;"></div>
     </div>
   </div>
 
   <!-- 底部 Navigation Bar -->
-  <nav class="bottom-nav">
-    <button class="nav-item active" onclick="switchTab('flight')">
-      <i data-lucide="plane" style="width: 20px;"></i>
-      <span>航班</span>
-    </button>
-    <button class="nav-item" onclick="switchTab('itinerary')">
-      <i data-lucide="map-pin" style="width: 20px;"></i>
-      <span>行程</span>
-    </button>
-    <button class="nav-item" onclick="switchTab('shopping')">
-      <i data-lucide="shopping-bag" style="width: 20px;"></i>
-      <span>購物</span>
-    </button>
-    <button class="nav-item" onclick="switchTab('tools')">
-      <i data-lucide="sliders" style="width: 20px;"></i>
-      <span>工具</span>
-    </button>
+  <nav class="bottom-nav" aria-label="主要頁籤">
+    <button class="nav-item active" data-tab="flight" onclick="switchTab('flight',this)"><i data-lucide="plane" style="width:20px;"></i><span>航班</span></button>
+    <button class="nav-item" data-tab="itinerary" onclick="switchTab('itinerary',this)"><i data-lucide="map-pin" style="width:20px;"></i><span>行程</span></button>
+    <button class="nav-item" data-tab="shopping" onclick="switchTab('shopping',this)"><i data-lucide="shopping-bag" style="width:20px;"></i><span>購物</span></button>
+    <button class="nav-item" data-tab="expenses" onclick="switchTab('expenses',this)"><i data-lucide="wallet" style="width:20px;"></i><span>記帳</span></button>
+    <button class="nav-item" data-tab="packing" onclick="switchTab('packing',this)"><i data-lucide="luggage" style="width:20px;"></i><span>行李</span></button>
+    <button class="nav-item" data-tab="tools" onclick="switchTab('tools',this)"><i data-lucide="sliders-horizontal" style="width:20px;"></i><span>工具</span></button>
   </nav>
 
   <!-- 編輯行程 Modal -->
-  <div class="modal-overlay" id="editModal">
+  <div class="modal-overlay" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
     <div class="modal-card">
-      <div style="font-weight: 700; font-size: 1.1rem; color: var(--fog-blue-dark); margin-bottom: 12px;">編輯景點行程</div>
-      <div style="display: flex; flex-direction: column; gap: 8px;">
-        <label style="font-size: 0.8rem; color: var(--text-muted);">名稱</label>
+      <div class="modal-title" id="editModalTitle">編輯景點行程</div>
+      <div class="modal-fields">
+        <label class="form-label" for="editName">名稱</label>
         <input type="text" id="editName" class="input-field">
-        <label style="font-size: 0.8rem; color: var(--text-muted);">地址 / 景點位置</label>
+        <label class="form-label" for="editAddress">地址 / 景點位置</label>
         <input type="text" id="editAddress" class="input-field">
-        <label style="font-size: 0.8rem; color: var(--text-muted);">交通方式與車資</label>
+        <label class="form-label" for="editTransit">交通方式與車資</label>
         <input type="text" id="editTransit" class="input-field">
       </div>
-      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;">
+      <div class="modal-actions">
         <button class="btn-action" onclick="closeEditModal()">取消</button>
-        <button class="btn-primary" style="padding: 6px 14px;" onclick="saveEditItinerary()">儲存變更</button>
+        <button class="btn-primary" style="padding:6px 14px;" onclick="saveEditItinerary()">儲存變更</button>
       </div>
     </div>
   </div>
+
+  <!-- 確認刪除 Modal -->
+  <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <div class="modal-title" id="confirmTitle">確定刪除？</div>
+      <div class="note" id="confirmMessage" style="margin:0;"></div>
+      <div class="modal-actions">
+        <button class="btn-action" onclick="closeConfirm()">取消</button>
+        <button class="btn-danger" onclick="runConfirm()">刪除</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
 <script>
-  // ==================== 資料庫初始化 ====================
-  const defaultItineraryData = {
-    1: [
-      { name: "Check in 🏠 Minn hotel", address: "Minn Akihabara, Taito City, Tokyo", transit: "LBC巴士 ➡️ 東京站 🔀 JR山手線 ➡️ 秋葉原站 (步行至飯店)" },
-      { name: "🍴 晚餐：ZEERA 秋葉原店咖哩", address: "ZEERA akihabara indian restaurant, Chiyoda City, Tokyo", transit: "步行前往" }
-    ],
-    2: [
-      { name: "淺草 + 雷門", address: "Asakusa, Taito City, Tokyo", transit: "都營淺草線 人形町站 ➡️ 淺草站 (JPY$178)" },
-      { name: "🍴 午餐：五代目 花山烏冬", address: "五代目 花山烏冬 日本橋店, Chuo City, Tokyo", transit: "Metro半藏門線 神保町站 ➡️ 三越前站 (JPY$178)" },
-      { name: "小網神社", address: "小網神社, Chuo City, Tokyo", transit: "步行前往" },
-      { name: "神保町古書店街", address: "Jimbocho, Chiyoda City, Tokyo", transit: "Metro半藏門線 / 步行" },
-      { name: "🍴 晚餐：居酒屋", address: "Akihabara, Tokyo", transit: "返回秋葉原飯店周邊" }
-    ],
-    3: [
-      { name: "明治神宮", address: "明治神宮, Shibuya, Tokyo", transit: "JR山手線 外迴（往東京）➡️ 原宿站 (JPY$209)" },
-      { name: "竹下通 + 表參道", address: "Takeshita Street, Harajuku, Tokyo", transit: "步行前往" },
-      { name: "澀谷十字路口", address: "渋谷スクランブル交差点, Shibuya, Tokyo", transit: "步行 / 地鐵" },
-      { name: "SHIBUYA SKY (17:00入場)", address: "Shibuya Sky, Shibuya, Tokyo", transit: "位於澀谷 Scramble Square" },
-      { name: "歌舞伎町", address: "Kabukicho Main Gate, Shinjuku City, Tokyo", transit: "JR山手線（往池袋）➡️ 新宿站 (JPY$199)" },
-      { name: "返回飯店", address: "Minn Akihabara, Taito City, Tokyo", transit: "JR山手線 內迴（往品川）➡️ 秋葉原站 (JPY$253)" }
-    ],
-    4: [
-      { name: "輕井澤滑雪 🏂", address: "Karuizawa Prince Hotel Ski Resort, Nagano", transit: "去程：JR京濱東北線 ➡️ 上野站 🔀 北陸新幹線(8:21) ASMA628 ➡️ 輕井澤(09:43) ➡️ 接駁巴士(10:00南口B20/G4)" },
-      { name: "回程：東京車站", address: "Tokyo Station, Chiyoda City, Tokyo", transit: "雪場接駁巴士(17:00) ➡️ 新幹線(17:41) ➡️ 東京車站(18:52)" },
-      { name: "🍴 晚餐：黑毛和牛壽喜燒 日本橋一里", address: "黑毛和牛壽喜燒 日本橋一里, Chuo City, Tokyo", transit: "東京站步行 / 計程車" },
-      { name: "東京車站一番街", address: "Tokyo Character Street, Chiyoda City, Tokyo", transit: "步行直通" },
-      { name: "東京晴空塔 (Skytree)", address: "Tokyo Skytree, Oshiage, Tokyo", transit: "都營淺草線 淺草站 ➡️ 押上站" },
-      { name: "返回飯店", address: "Minn Akihabara, Taito City, Tokyo", transit: "JR山手線 ➡️ 秋葉原站" }
-    ],
-    5: [
-      { name: "秋葉原 + 上野阿美橫町", address: "上野阿美橫商店街, Taito City, Tokyo", transit: "銀座線（往上野）末廣町站 ➡️ 上野廣小路站 (JPY$178)" },
-      { name: "🍴 午餐：陽山道燒肉本店", address: "6 Chome-5-3 Ueno, Taito City, Tokyo 110-0005", transit: "阿美橫町內步行" },
-      { name: "谷中銀座下町散策", address: "Yanaka Ginza, Taito City, Tokyo", transit: "JR東濱線上野站 ➡️ 日暮里站 (JPY$155)" },
-      { name: "銀座商圈逛街", address: "銀座三越, Chuo City, Tokyo", transit: "JR東濱線日暮里站 ➡️ 有樂町站 (JPY$209)" },
-      { name: "🍴 晚餐：根室花丸迴轉壽司", address: "Nemuro Hanamaru Ginza, Chuo City, Tokyo", transit: "銀座東急廣場內" },
-      { name: "返回飯店", address: "Minn Akihabara, Taito City, Tokyo", transit: "日比谷線（往北千住）銀座站 ➡️ 秋葉原站 (JPY$178)" }
-    ],
-    6: [
-      { name: "Check out (11:00前)", address: "Minn Akihabara, Taito City, Tokyo", transit: "行李整理準備返程" },
-      { name: "前往成田機場 (MM621 12:50起飛)", address: "成田國際機場 (NRT)", transit: "JR山手線 ➡️ 日暮里站 🔀 Skyliner ➡️ 成田機場" }
-    ]
-  };
+/* ==================== 共用工具 ==================== */
+function storageGet(key, fallback){
+  try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  catch(e){ return fallback; }
+}
+function storageSet(key, value){
+  try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){}
+}
+function escapeHtml(text){
+  return String(text == null ? '' : text).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function refreshIcons(){ if(window.lucide){ lucide.createIcons(); } }
+var toastTimer = null;
+function showToast(msg){
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2200);
+}
+var confirmCallback = null;
+function askConfirm(message, callback){
+  document.getElementById('confirmMessage').textContent = message;
+  confirmCallback = callback;
+  document.getElementById('confirmModal').classList.add('active');
+}
+function closeConfirm(){
+  document.getElementById('confirmModal').classList.remove('active');
+  confirmCallback = null;
+}
+function runConfirm(){
+  var cb = confirmCallback;
+  closeConfirm();
+  if(cb) cb();
+}
 
-  // 存取 LocalStorage
-  let itineraryData = JSON.parse(localStorage.getItem('my_travel_itinerary')) || defaultItineraryData;
-  let shoppingData = JSON.parse(localStorage.getItem('my_travel_shopping')) || [
-    { id: 1, name: "合利他命 EX Plus", qty: 2, note: "幫爸媽買 270錠", checked: false },
-    { id: 2, name: "New Balance 990 運動鞋", qty: 1, note: "銀座退稅購買", checked: true },
-    { id: 3, name: "花山烏冬 乾拌麵伴手禮包", qty: 3, note: "日本橋店買", checked: false }
-  ];
+/* ==================== 資料初始化 ==================== */
+var defaultItineraryData = {
+  1:[
+    {name:"Check in 🏠 Minn hotel",address:"Minn Akihabara, Taito City, Tokyo",transit:"LBC巴士 ➡️ 東京站 🔀 JR山手線 ➡️ 秋葉原站 (步行至飯店)"},
+    {name:"🍴 晚餐：ZEERA 秋葉原店咖哩",address:"ZEERA akihabara indian restaurant, Chiyoda City, Tokyo",transit:"步行前往"}
+  ],
+  2:[
+    {name:"淺草 + 雷門",address:"Asakusa, Taito City, Tokyo",transit:"都營淺草線 人形町站 ➡️ 淺草站 (JPY$178)"},
+    {name:"🍴 午餐：五代目 花山烏冬",address:"五代目 花山烏冬 日本橋店, Chuo City, Tokyo",transit:"Metro半藏門線 神保町站 ➡️ 三越前站 (JPY$178)"},
+    {name:"小網神社",address:"小網神社, Chuo City, Tokyo",transit:"步行前往"},
+    {name:"神保町古書店街",address:"Jimbocho, Chiyoda City, Tokyo",transit:"Metro半藏門線 / 步行"},
+    {name:"🍴 晚餐：居酒屋",address:"Akihabara, Tokyo",transit:"返回秋葉原飯店周邊"}
+  ],
+  3:[
+    {name:"明治神宮",address:"明治神宮, Shibuya, Tokyo",transit:"JR山手線 外迴（往東京）➡️ 原宿站 (JPY$209)"},
+    {name:"竹下通 + 表參道",address:"Takeshita Street, Harajuku, Tokyo",transit:"步行前往"},
+    {name:"澀谷十字路口",address:"渋谷スクランブル交差点, Shibuya, Tokyo",transit:"步行 / 地鐵"},
+    {name:"SHIBUYA SKY (17:00入場)",address:"Shibuya Sky, Shibuya, Tokyo",transit:"位於澀谷 Scramble Square"},
+    {name:"歌舞伎町",address:"Kabukicho Main Gate, Shinjuku City, Tokyo",transit:"JR山手線（往池袋）➡️ 新宿站 (JPY$199)"},
+    {name:"返回飯店",address:"Minn Akihabara, Taito City, Tokyo",transit:"JR山手線 內迴（往品川）➡️ 秋葉原站 (JPY$253)"}
+  ],
+  4:[
+    {name:"輕井澤滑雪 🏂",address:"Karuizawa Prince Hotel Ski Resort, Nagano",transit:"去程：JR京濱東北線 ➡️ 上野站 🔀 北陸新幹線(8:21) ASMA628 ➡️ 輕井澤(09:43) ➡️ 接駁巴士(10:00南口B20/G4)"},
+    {name:"回程：東京車站",address:"Tokyo Station, Chiyoda City, Tokyo",transit:"雪場接駁巴士(17:00) ➡️ 新幹線(17:41) ➡️ 東京車站(18:52)"},
+    {name:"🍴 晚餐：黑毛和牛壽喜燒 日本橋一里",address:"黑毛和牛壽喜燒 日本橋一里, Chuo City, Tokyo",transit:"東京站步行 / 計程車"},
+    {name:"東京車站一番街",address:"Tokyo Character Street, Chiyoda City, Tokyo",transit:"步行直通"},
+    {name:"東京晴空塔 (Skytree)",address:"Tokyo Skytree, Oshiage, Tokyo",transit:"都營淺草線 淺草站 ➡️ 押上站"},
+    {name:"返回飯店",address:"Minn Akihabara, Taito City, Tokyo",transit:"JR山手線 ➡️ 秋葉原站"}
+  ],
+  5:[
+    {name:"秋葉原 + 上野阿美橫町",address:"上野阿美橫商店街, Taito City, Tokyo",transit:"銀座線（往上野）末廣町站 ➡️ 上野廣小路站 (JPY$178)"},
+    {name:"🍴 午餐：陽山道燒肉本店",address:"6 Chome-5-3 Ueno, Taito City, Tokyo 110-0005",transit:"阿美橫町內步行"},
+    {name:"谷中銀座下町散策",address:"Yanaka Ginza, Taito City, Tokyo",transit:"JR東濱線上野站 ➡️ 日暮里站 (JPY$155)"},
+    {name:"銀座商圈逛街",address:"銀座三越, Chuo City, Tokyo",transit:"JR東濱線日暮里站 ➡️ 有樂町站 (JPY$209)"},
+    {name:"🍴 晚餐：根室花丸迴轉壽司",address:"Nemuro Hanamaru Ginza, Chuo City, Tokyo",transit:"銀座東急廣場內"},
+    {name:"返回飯店",address:"Minn Akihabara, Taito City, Tokyo",transit:"日比谷線（往北千住）銀座站 ➡️ 秋葉原站 (JPY$178)"}
+  ],
+  6:[
+    {name:"Check out (11:00前)",address:"Minn Akihabara, Taito City, Tokyo",transit:"行李整理準備返程"},
+    {name:"前往成田機場第一航廈 (MM621 12:50起飛)",address:"成田國際機場第一航廈 (NRT T1)",transit:"JR山手線 ➡️ 日暮里站 🔀 Skyliner ➡️ 成田機場第一航廈 (T1)"}
+  ]
+};
+var itineraryData = storageGet('my_travel_itinerary', defaultItineraryData);
+var shoppingData = storageGet('my_travel_shopping', [
+  {id:1,name:"合利他命 EX Plus",qty:2,note:"幫爸媽買 270錠",checked:false},
+  {id:2,name:"New Balance 990 運動鞋",qty:1,note:"銀座退稅購買",checked:true},
+  {id:3,name:"花山烏冬 乾拌麵伴手禮包",qty:3,note:"日本橋店買",checked:false}
+]);
+var currentDay = 1;
+var editingItem = {day:null,index:null};
 
-  let currentDay = 1;
-  let editingItem = { day: null, index: null };
+/* ==================== 頁籤切換 ==================== */
+function switchTab(tabId, btn){
+  document.querySelectorAll('.tab-view').forEach(function(el){ el.classList.remove('active'); });
+  document.querySelectorAll('.nav-item').forEach(function(el){ el.classList.remove('active'); });
+  document.getElementById('tab-' + tabId).classList.add('active');
+  if(btn) btn.classList.add('active');
+  window.scrollTo(0,0);
+  refreshIcons();
+}
 
-  // ==================== 頁籤切換 ====================
-  function switchTab(tabId) {
-    document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-    
-    document.getElementById(`tab-${tabId}`).classList.add('active');
-    event.currentTarget.classList.add('active');
-    lucide.createIcons();
+/* ==================== 行程 ==================== */
+var DAY_INFO = [
+  {d:1,date:"1/6(三)",title:"抵達東京"},
+  {d:2,date:"1/7(四)",title:"淺草·神保町"},
+  {d:3,date:"1/8(五)",title:"原宿·澀谷SKY"},
+  {d:4,date:"1/9(六)",title:"輕井澤·晴空塔"},
+  {d:5,date:"1/10(日)",title:"阿美橫町·銀座"},
+  {d:6,date:"1/11(一)",title:"返程返台"}
+];
+function renderDaySelector(){
+  var container = document.getElementById('daySelector');
+  container.innerHTML = '';
+  DAY_INFO.forEach(function(item){
+    var chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'day-chip' + (item.d === currentDay ? ' active' : '');
+    chip.textContent = 'D' + item.d + ' ' + item.date;
+    chip.onclick = function(){ currentDay = item.d; renderDaySelector(); renderItinerary(); };
+    container.appendChild(chip);
+  });
+  var info = DAY_INFO[currentDay - 1];
+  document.getElementById('dayHeading').textContent = 'D' + info.d + ' ' + info.date + ' · ' + info.title;
+}
+function renderItinerary(){
+  var container = document.getElementById('itineraryList');
+  container.innerHTML = '';
+  var items = itineraryData[currentDay] || [];
+  if(items.length === 0){
+    container.innerHTML = '<div class="empty">無行程項目</div>';
+    return;
   }
-
-  // ==================== 行程渲染與邏輯 ====================
-  function renderDaySelector() {
-    const container = document.getElementById('daySelector');
-    container.innerHTML = '';
-    const days = [
-      { d: 1, date: "1/6(三)", title: "抵達東京" },
-      { d: 2, date: "1/7(四)", title: "淺草·神保町" },
-      { d: 3, date: "1/8(五)", title: "原宿·澀谷SKY" },
-      { d: 4, date: "1/9(六)", title: "輕井澤·晴空塔" },
-      { d: 5, date: "1/10(日)", title: "阿美橫町·銀座" },
-      { d: 6, date: "1/11(一)", title: "返程返台" }
-    ];
-
-    days.forEach(item => {
-      const chip = document.createElement('div');
-      chip.className = `day-chip ${item.d === currentDay ? 'active' : ''}`;
-      chip.innerText = `D${item.d} ${item.date}`;
-      chip.onclick = () => {
-        currentDay = item.d;
-        renderDaySelector();
-        renderItinerary();
-      };
-      container.appendChild(chip);
-    });
-  }
-
-  function renderItinerary() {
-    const container = document.getElementById('itineraryList');
-    container.innerHTML = '';
-    const items = itineraryData[currentDay] || [];
-
-    if (items.length === 0) {
-      container.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:20px;">無行程項目</div>';
-      return;
-    }
-
-    items.forEach((item, index) => {
-      const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.address || item.name)}`;
-      const card = document.createElement('div');
-      card.className = 'timeline-item';
-      card.innerHTML = `
-        <div class="timeline-dot"></div>
-        <div class="card" style="margin-bottom: 0;">
-          <div class="place-header">
-            <div class="place-title">${item.name}</div>
-          </div>
-          <div class="place-address">
-            <i data-lucide="map-pin" style="width: 14px; color: var(--fog-blue);"></i>
-            <span>${item.address}</span>
-          </div>
-          ${item.transit ? `
-            <div class="transit-box">
-              <i data-lucide="navigation" style="width: 14px;"></i>
-              <span>${item.transit}</span>
-            </div>
-          ` : ''}
-          <div class="btn-row">
-            <a href="${gmapUrl}" target="_blank" class="btn-action">
-              <i data-lucide="external-link" style="width: 12px;"></i> Google 地圖
-            </a>
-            <button class="btn-action" onclick="openEditModal(${currentDay}, ${index})">
-              <i data-lucide="edit-3" style="width: 12px;"></i> 編輯
-            </button>
-          </div>
-        </div>
-      `;
-      container.appendChild(card);
-    });
-    lucide.createIcons();
-  }
-
-  // 行程編輯 Modal
-  function openEditModal(day, index) {
-    editingItem = { day, index };
-    const item = itineraryData[day][index];
-    document.getElementById('editName').value = item.name;
-    document.getElementById('editAddress').value = item.address;
-    document.getElementById('editTransit').value = item.transit || '';
-    document.getElementById('editModal').classList.add('active');
-  }
-
-  function closeEditModal() {
-    document.getElementById('editModal').classList.remove('active');
-  }
-
-  function saveEditItinerary() {
-    const { day, index } = editingItem;
-    if (day !== null && index !== null) {
-      itineraryData[day][index].name = document.getElementById('editName').value;
-      itineraryData[day][index].address = document.getElementById('editAddress').value;
-      itineraryData[day][index].transit = document.getElementById('editTransit').value;
-      localStorage.setItem('my_travel_itinerary', JSON.stringify(itineraryData));
-      renderItinerary();
-      closeEditModal();
-    }
-  }
-
-  // ==================== 購物清單邏輯 ====================
-  function renderShoppingList() {
-    const container = document.getElementById('shoppingListContainer');
-    container.innerHTML = '';
-
-    shoppingData.forEach(item => {
-      const div = document.createElement('div');
-      div.className = `shop-item ${item.checked ? 'checked' : ''}`;
-      div.innerHTML = `
-        <input type="checkbox" class="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleShopItem(${item.id})">
-        <div class="shop-info">
-          <div class="shop-title">${item.name}</div>
-          <div class="shop-meta">數量: ${item.qty} ${item.note ? '· ' + item.note : ''}</div>
-        </div>
-        <button class="btn-action" style="border:none; color:var(--stone-gray);" onclick="deleteShopItem(${item.id})">
-          <i data-lucide="trash-2" style="width: 16px;"></i>
-        </button>
-      `;
-      container.appendChild(div);
-    });
-    lucide.createIcons();
-  }
-
-  function addShoppingItem() {
-    const name = document.getElementById('shopItemName').value.trim();
-    const qty = parseInt(document.getElementById('shopItemQty').value) || 1;
-    const note = document.getElementById('shopItemNote').value.trim();
-
-    if (!name) return alert('請輸入商品名稱');
-
-    shoppingData.unshift({
-      id: Date.now(),
-      name,
-      qty,
-      note,
-      checked: false
-    });
-    localStorage.setItem('my_travel_shopping', JSON.stringify(shoppingData));
-    
-    document.getElementById('shopItemName').value = '';
-    document.getElementById('shopItemNote').value = '';
-    document.getElementById('shopItemQty').value = '1';
-    renderShoppingList();
-  }
-
-  function toggleShopItem(id) {
-    const item = shoppingData.find(i => i.id === id);
-    if (item) {
-      item.checked = !item.checked;
-      localStorage.setItem('my_travel_shopping', JSON.stringify(shoppingData));
-      renderShoppingList();
-    }
-  }
-
-  function deleteShopItem(id) {
-    shoppingData = shoppingData.filter(i => i.id !== id);
-    localStorage.setItem('my_travel_shopping', JSON.stringify(shoppingData));
-    renderShoppingList();
-  }
-
-  // ==================== 工具箱邏輯 ====================
-  const JPY_RATE = 0.215; // 當前常用匯率參考
-
-  function calcCurrency(from) {
-    const jpyInput = document.getElementById('jpyInput');
-    const twdInput = document.getElementById('twdInput');
-
-    if (from === 'jpy') {
-      const val = parseFloat(jpyInput.value);
-      twdInput.value = isNaN(val) ? '' : Math.round(val * JPY_RATE);
-    } else {
-      const val = parseFloat(twdInput.value);
-      jpyInput.value = isNaN(val) ? '' : Math.round(val / JPY_RATE);
-    }
-  }
-
-  function calcSplitBill() {
-    const total = parseFloat(document.getElementById('billTotal').value);
-    const people = parseInt(document.getElementById('billPeople').value);
-    const resEl = document.getElementById('splitResult');
-
-    if (isNaN(total) || isNaN(people) || people <= 0) {
-      alert('請輸入有效的金額與人數');
-      return;
-    }
-
-    const perPersonJPY = Math.ceil(total / people);
-    const perPersonTWD = Math.ceil(perPersonJPY * JPY_RATE);
-
-    resEl.style.display = 'block';
-    resEl.innerHTML = `每人應付：約 ¥${perPersonJPY.toLocaleString()} JPY (約 NT$ ${perPersonTWD.toLocaleString()})`;
-  }
-
-  // 初始化執行
-  window.onload = () => {
-    renderDaySelector();
+  items.forEach(function(item, index){
+    var gmapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(item.address || item.name);
+    var card = document.createElement('div');
+    card.className = 'timeline-item';
+    card.innerHTML =
+      '<div class="timeline-dot"></div>' +
+      '<div class="card" style="margin-bottom:0;">' +
+        '<div class="place-title">' + escapeHtml(item.name) + '</div>' +
+        '<div class="place-address"><i data-lucide="map-pin" style="width:14px;color:var(--fog-blue);"></i><span>' + escapeHtml(item.address) + '</span></div>' +
+        (item.transit ? '<div class="transit-box"><i data-lucide="navigation" style="width:14px;"></i><span>' + escapeHtml(item.transit) + '</span></div>' : '') +
+        '<div class="btn-row">' +
+          '<a href="' + gmapUrl + '" target="_blank" rel="noopener" class="btn-action"><i data-lucide="external-link" style="width:12px;"></i> Google 地圖</a>' +
+          '<button class="btn-action" onclick="openEditModal(' + currentDay + ',' + index + ')"><i data-lucide="edit-3" style="width:12px;"></i> 編輯</button>' +
+        '</div>' +
+      '</div>';
+    container.appendChild(card);
+  });
+  refreshIcons();
+}
+function openEditModal(day, index){
+  editingItem = {day:day,index:index};
+  var item = itineraryData[day][index];
+  document.getElementById('editName').value = item.name;
+  document.getElementById('editAddress').value = item.address;
+  document.getElementById('editTransit').value = item.transit || '';
+  document.getElementById('editModal').classList.add('active');
+}
+function closeEditModal(){ document.getElementById('editModal').classList.remove('active'); }
+function saveEditItinerary(){
+  var day = editingItem.day, index = editingItem.index;
+  if(day !== null && index !== null){
+    itineraryData[day][index].name = document.getElementById('editName').value;
+    itineraryData[day][index].address = document.getElementById('editAddress').value;
+    itineraryData[day][index].transit = document.getElementById('editTransit').value;
+    storageSet('my_travel_itinerary', itineraryData);
     renderItinerary();
-    renderShoppingList();
-    lucide.createIcons();
-  };
-</script>
+    closeEditModal();
+    showToast('行程已儲存');
+  }
+}
 
+/* ==================== 購物清單 ==================== */
+function renderShoppingList(){
+  var container = document.getElementById('shoppingListContainer');
+  container.innerHTML = shoppingData.length === 0 ? '<div class="empty">購物清單是空的</div>' : '';
+  shoppingData.forEach(function(item){
+    var div = document.createElement('div');
+    div.className = 'shop-item' + (item.checked ? ' checked' : '');
+    div.innerHTML =
+      '<label class="check-label"><input type="checkbox" class="checkbox" ' + (item.checked ? 'checked' : '') + ' onchange="toggleShopItem(' + item.id + ')" aria-label="標記已購買"></label>' +
+      '<div class="shop-info"><div class="shop-title">' + escapeHtml(item.name) + '</div>' +
+      '<div class="shop-meta">數量: ' + item.qty + (item.note ? ' · ' + escapeHtml(item.note) : '') + '</div></div>' +
+      '<button class="btn-action icon-only" onclick="deleteShopItem(' + item.id + ')" aria-label="刪除"><i data-lucide="trash-2" style="width:16px;"></i></button>';
+    container.appendChild(div);
+  });
+  refreshIcons();
+}
+function addShoppingItem(){
+  var name = document.getElementById('shopItemName').value.trim();
+  var qty = parseInt(document.getElementById('shopItemQty').value, 10) || 1;
+  var note = document.getElementById('shopItemNote').value.trim();
+  if(!name){ showToast('請輸入商品名稱'); return; }
+  shoppingData.unshift({id:Date.now(),name:name,qty:qty,note:note,checked:false});
+  storageSet('my_travel_shopping', shoppingData);
+  document.getElementById('shopItemName').value = '';
+  document.getElementById('shopItemNote').value = '';
+  document.getElementById('shopItemQty').value = '1';
+  renderShoppingList();
+  showToast('已新增至購物清單');
+}
+function toggleShopItem(id){
+  var item = shoppingData.find(function(i){ return i.id === id; });
+  if(item){ item.checked = !item.checked; storageSet('my_travel_shopping', shoppingData); renderShoppingList(); }
+}
+function deleteShopItem(id){
+  askConfirm('確定刪除這個購物項目？', function(){
+    shoppingData = shoppingData.filter(function(i){ return i.id !== id; });
+    storageSet('my_travel_shopping', shoppingData);
+    renderShoppingList();
+  });
+}
+
+/* ==================== 記帳 ==================== */
+var CURRENCY_RATES_TO_TWD = {JPY:0.215,TWD:1,USD:32,EUR:35,KRW:0.023};
+var expenseData = storageGet('my_travel_expenses', []);
+var editingExpenseId = null;
+
+function formatMoney(amount, currency){
+  try{
+    return new Intl.NumberFormat('zh-TW',{
+      style:'currency',currency:currency,
+      maximumFractionDigits:['JPY','KRW','TWD'].indexOf(currency) >= 0 ? 0 : 2
+    }).format(amount);
+  }catch(e){ return currency + ' ' + Math.round(amount).toLocaleString(); }
+}
+function expenseToTWD(item){ return item.amount * (CURRENCY_RATES_TO_TWD[item.currency] || 1); }
+function saveExpenseData(){ storageSet('my_travel_expenses', expenseData); }
+
+function saveExpense(){
+  var name = document.getElementById('expName').value.trim();
+  var amount = parseFloat(document.getElementById('expAmount').value);
+  if(!name){ showToast('請輸入花費名稱'); return; }
+  if(isNaN(amount) || amount <= 0){ showToast('請輸入正確金額'); return; }
+  var data = {
+    name:name, amount:amount,
+    currency:document.getElementById('expCurrency').value,
+    payer:document.getElementById('expPayer').value.trim() || '我',
+    category:document.getElementById('expCategory').value,
+    date:document.getElementById('expDate').value
+  };
+  if(editingExpenseId){
+    var item = expenseData.find(function(i){ return i.id === editingExpenseId; });
+    if(item) Object.assign(item, data);
+    showToast('花費已更新');
+  }else{
+    expenseData.unshift(Object.assign({id:Date.now()}, data));
+    showToast('花費已新增');
+  }
+  saveExpenseData();
+  cancelEditExpense();
+  renderExpenses();
+}
+function editExpense(id){
+  var item = expenseData.find(function(i){ return i.id === id; });
+  if(!item) return;
+  editingExpenseId = id;
+  document.getElementById('expName').value = item.name;
+  document.getElementById('expAmount').value = item.amount;
+  document.getElementById('expCurrency').value = item.currency;
+  document.getElementById('expPayer').value = item.payer;
+  document.getElementById('expCategory').value = item.category;
+  document.getElementById('expDate').value = item.date || '';
+  document.getElementById('expFormTitle').textContent = '編輯花費';
+  document.getElementById('expSubmitBtn').textContent = '儲存變更';
+  document.getElementById('expCancelBtn').style.display = 'flex';
+  document.getElementById('expenseFormCard').scrollIntoView({behavior:'smooth',block:'start'});
+  document.getElementById('expName').focus();
+}
+function cancelEditExpense(){
+  editingExpenseId = null;
+  document.getElementById('expName').value = '';
+  document.getElementById('expAmount').value = '';
+  document.getElementById('expPayer').value = '';
+  var today = new Date();
+  today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+  document.getElementById('expDate').value = today.toISOString().slice(0,10);
+  document.getElementById('expFormTitle').textContent = '新增花費';
+  document.getElementById('expSubmitBtn').textContent = '新增花費';
+  document.getElementById('expCancelBtn').style.display = 'none';
+}
+function deleteExpense(id){
+  askConfirm('確定刪除這筆花費？', function(){
+    expenseData = expenseData.filter(function(i){ return i.id !== id; });
+    if(editingExpenseId === id) cancelEditExpense();
+    saveExpenseData();
+    renderExpenses();
+    showToast('花費已刪除');
+  });
+}
+function renderExpenseSummary(){
+  var totalTWD = expenseData.reduce(function(sum,i){ return sum + expenseToTWD(i); }, 0);
+  var splitCount = Math.max(1, parseInt(document.getElementById('expenseSplitCount').value,10) || 1);
+  try{ localStorage.setItem('my_travel_split_count', String(splitCount)); }catch(e){}
+  var perPerson = totalTWD / splitCount;
+  document.getElementById('expenseTotal').textContent = formatMoney(totalTWD,'TWD');
+  document.getElementById('expensePerPerson').textContent = formatMoney(perPerson,'TWD');
+  var box = document.getElementById('expenseBreakdown');
+  if(expenseData.length === 0){ box.innerHTML = '尚無花費紀錄'; return; }
+  var byCurrency = {}, byPayer = {}, byCategory = {};
+  expenseData.forEach(function(i){
+    byCurrency[i.currency] = (byCurrency[i.currency] || 0) + i.amount;
+    byPayer[i.payer] = (byPayer[i.payer] || 0) + expenseToTWD(i);
+    byCategory[i.category] = (byCategory[i.category] || 0) + expenseToTWD(i);
+  });
+  var html = '<h4>各幣別小計</h4>' + Object.keys(byCurrency).map(function(c){
+    return escapeHtml(c) + '：' + formatMoney(byCurrency[c], c);
+  }).join('<br>');
+  html += '<h4>各分類小計（約台幣）</h4>' + Object.keys(byCategory).sort(function(a,b){ return byCategory[b]-byCategory[a]; }).map(function(c){
+    return escapeHtml(c) + '：' + formatMoney(byCategory[c],'TWD');
+  }).join('<br>');
+  html += '<h4>付款人結算（約台幣）</h4>' + Object.keys(byPayer).map(function(payer){
+    var paid = byPayer[payer], diff = paid - perPerson;
+    var settle = diff >= 0 ? '應收回 ' + formatMoney(diff,'TWD') : '應補 ' + formatMoney(Math.abs(diff),'TWD');
+    return escapeHtml(payer) + ' 已付 ' + formatMoney(paid,'TWD') + ' · ' + settle;
+  }).join('<br>');
+  box.innerHTML = html;
+}
+function renderExpenses(){
+  var container = document.getElementById('expenseList');
+  container.innerHTML = expenseData.length === 0 ? '<div class="empty">尚無花費紀錄，新增第一筆花費吧</div>' : '';
+  expenseData.forEach(function(item){
+    var div = document.createElement('div');
+    div.className = 'shop-item';
+    div.style.alignItems = 'flex-start';
+    div.innerHTML =
+      '<div class="shop-info">' +
+        '<div class="shop-title">' + escapeHtml(item.name) + ' <span class="tag">' + escapeHtml(item.category) + '</span></div>' +
+        '<div class="shop-meta">' + (item.date ? escapeHtml(item.date) + ' · ' : '') + escapeHtml(item.payer) + ' 付款</div>' +
+        '<div class="btn-row">' +
+          '<button class="btn-action" onclick="editExpense(' + item.id + ')"><i data-lucide="edit-3" style="width:12px;"></i> 編輯</button>' +
+          '<button class="btn-action" onclick="deleteExpense(' + item.id + ')"><i data-lucide="trash-2" style="width:12px;"></i> 刪除</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="amount-box"><div class="amount-main">' + formatMoney(item.amount,item.currency) + '</div>' +
+      (item.currency !== 'TWD' ? '<div class="shop-meta">約 ' + formatMoney(expenseToTWD(item),'TWD') + '</div>' : '') + '</div>';
+    container.appendChild(div);
+  });
+  renderExpenseSummary();
+  refreshIcons();
+}
+
+/* ==================== 行李準備 ==================== */
+var packingData = storageGet('my_travel_packing', [
+  {id:1,name:'護照',category:'證件',qty:1,note:'',packed:false},
+  {id:2,name:'錢包與信用卡',category:'證件',qty:1,note:'',packed:false},
+  {id:3,name:'日幣現金',category:'證件',qty:1,note:'',packed:false},
+  {id:4,name:'手機充電線',category:'電子產品',qty:1,note:'',packed:false},
+  {id:5,name:'行動電源',category:'電子產品',qty:1,note:'放在隨身包',packed:false},
+  {id:6,name:'換洗衣物',category:'衣物',qty:1,note:'',packed:false},
+  {id:7,name:'盥洗用品',category:'盥洗用品',qty:1,note:'',packed:false},
+  {id:8,name:'常備藥品',category:'藥品',qty:1,note:'',packed:false}
+]);
+var editingPackingId = null;
+function savePackingData(){ storageSet('my_travel_packing', packingData); }
+
+function savePackingItem(){
+  var name = document.getElementById('packName').value.trim();
+  if(!name){ showToast('請輸入物品名稱'); return; }
+  var data = {
+    name:name,
+    category:document.getElementById('packCategory').value,
+    qty:Math.max(1, parseInt(document.getElementById('packQty').value,10) || 1),
+    note:document.getElementById('packNote').value.trim()
+  };
+  if(editingPackingId){
+    var item = packingData.find(function(i){ return i.id === editingPackingId; });
+    if(item) Object.assign(item, data);
+    showToast('物品已更新');
+  }else{
+    packingData.push(Object.assign({id:Date.now(),packed:false}, data));
+    showToast('物品已新增');
+  }
+  savePackingData();
+  cancelEditPackingItem();
+  renderPackingList();
+}
+function editPackingItem(id){
+  var item = packingData.find(function(i){ return i.id === id; });
+  if(!item) return;
+  editingPackingId = id;
+  document.getElementById('packName').value = item.name;
+  document.getElementById('packCategory').value = item.category;
+  document.getElementById('packQty').value = item.qty;
+  document.getElementById('packNote').value = item.note || '';
+  document.getElementById('packFormTitle').textContent = '編輯物品';
+  document.getElementById('packSubmitBtn').textContent = '儲存變更';
+  document.getElementById('packCancelBtn').style.display = 'flex';
+  document.getElementById('packingFormCard').scrollIntoView({behavior:'smooth',block:'start'});
+  document.getElementById('packName').focus();
+}
+function cancelEditPackingItem(){
+  editingPackingId = null;
+  document.getElementById('packName').value = '';
+  document.getElementById('packQty').value = '1';
+  document.getElementById('packNote').value = '';
+  document.getElementById('packFormTitle').textContent = '新增物品';
+  document.getElementById('packSubmitBtn').textContent = '新增物品';
+  document.getElementById('packCancelBtn').style.display = 'none';
+}
+function deletePackingItem(id){
+  askConfirm('確定刪除這個物品？', function(){
+    packingData = packingData.filter(function(i){ return i.id !== id; });
+    if(editingPackingId === id) cancelEditPackingItem();
+    savePackingData();
+    renderPackingList();
+    showToast('物品已刪除');
+  });
+}
+function togglePackingItem(id, checked){
+  var item = packingData.find(function(i){ return i.id === id; });
+  if(item){ item.packed = checked; savePackingData(); renderPackingList(); }
+}
+function renderPackingList(){
+  var total = packingData.length;
+  var packed = packingData.filter(function(i){ return i.packed; }).length;
+  var percent = total === 0 ? 0 : Math.round(packed / total * 100);
+  document.getElementById('packingProgressText').textContent =
+    '已打包 ' + packed + ' / ' + total + ' 項（' + percent + '%）' + (total > 0 && percent === 100 ? ' 🎉 全部打包完成！' : '');
+  document.getElementById('packingProgressFill').style.width = percent + '%';
+  document.getElementById('packingProgressBar').setAttribute('aria-valuenow', String(percent));
+  var container = document.getElementById('packingList');
+  container.innerHTML = total === 0 ? '<div class="empty">尚無行李物品</div>' : '';
+  packingData.forEach(function(item){
+    var div = document.createElement('div');
+    div.className = 'shop-item' + (item.packed ? ' checked' : '');
+    div.innerHTML =
+      '<label class="check-label"><input type="checkbox" class="checkbox" ' + (item.packed ? 'checked' : '') + ' onchange="togglePackingItem(' + item.id + ',this.checked)" aria-label="標記已打包"></label>' +
+      '<div class="shop-info"><div class="shop-title">' + escapeHtml(item.name) + ' <span class="tag">' + escapeHtml(item.category) + '</span></div>' +
+      '<div class="shop-meta">數量: ' + item.qty + (item.note ? ' · ' + escapeHtml(item.note) : '') + '</div></div>' +
+      '<button class="btn-action icon-only" onclick="editPackingItem(' + item.id + ')" aria-label="編輯"><i data-lucide="edit-3" style="width:16px;"></i></button>' +
+      '<button class="btn-action icon-only" onclick="deletePackingItem(' + item.id + ')" aria-label="刪除"><i data-lucide="trash-2" style="width:16px;"></i></button>';
+    container.appendChild(div);
+  });
+  refreshIcons();
+}
+
+/* ==================== 工具箱 ==================== */
+var JPY_RATE = 0.215;
+function calcCurrency(from){
+  var jpyInput = document.getElementById('jpyInput');
+  var twdInput = document.getElementById('twdInput');
+  if(from === 'jpy'){
+    var v1 = parseFloat(jpyInput.value);
+    twdInput.value = isNaN(v1) ? '' : Math.round(v1 * JPY_RATE);
+  }else{
+    var v2 = parseFloat(twdInput.value);
+    jpyInput.value = isNaN(v2) ? '' : Math.round(v2 / JPY_RATE);
+  }
+}
+function calcSplitBill(){
+  var total = parseFloat(document.getElementById('billTotal').value);
+  var people = parseInt(document.getElementById('billPeople').value,10);
+  var resEl = document.getElementById('splitResult');
+  if(isNaN(total) || total <= 0 || isNaN(people) || people <= 0){
+    showToast('請輸入有效的金額與人數');
+    return;
+  }
+  var perJPY = Math.ceil(total / people);
+  var perTWD = Math.ceil(perJPY * JPY_RATE);
+  resEl.style.display = 'block';
+  resEl.textContent = '每人應付：約 ¥' + perJPY.toLocaleString() + ' JPY（約 NT$ ' + perTWD.toLocaleString() + '）';
+}
+
+/* 點擊 Modal 背景關閉 */
+document.querySelectorAll('.modal-overlay').forEach(function(overlay){
+  overlay.addEventListener('click', function(e){
+    if(e.target === overlay){ overlay.classList.remove('active'); confirmCallback = null; }
+  });
+});
+
+/* ==================== 初始化 ==================== */
+(function init(){
+  var savedSplit = null;
+  try{ savedSplit = localStorage.getItem('my_travel_split_count'); }catch(e){}
+  document.getElementById('expenseSplitCount').value = savedSplit || 2;
+  renderDaySelector();
+  renderItinerary();
+  renderShoppingList();
+  cancelEditExpense();
+  cancelEditPackingItem();
+  renderExpenses();
+  renderPackingList();
+  refreshIcons();
+})();
+</script>
 </body>
 </html>
