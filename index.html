@@ -100,6 +100,13 @@ header{background:var(--card-white);padding:16px 20px;border-bottom:1px solid va
 .progress-wrap{height:10px;background:var(--fog-blue-soft);border-radius:10px;overflow:hidden;margin:8px 0 2px}
 .progress-fill{height:100%;width:0;background:var(--fog-blue);border-radius:10px;transition:width .3s ease}
 .progress-text{font-size:.92rem;font-weight:600;color:var(--fog-blue-dark)}
+/* 資料備份 */
+.data-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.data-actions .btn-action{min-height:44px;font-size:.88rem;font-weight:600}
+.storage-status{display:flex;align-items:flex-start;gap:8px;font-size:.84rem;line-height:1.55;color:var(--text-muted);background:var(--fog-blue-soft);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.storage-dot{width:9px;height:9px;border-radius:50%;background:#4C956C;flex:none;margin-top:5px}
+.storage-status.blocked{color:#8A4B42;background:#F9ECE9}
+.storage-status.blocked .storage-dot{background:var(--accent)}
 /* 底部導航 */
 .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:var(--card-white);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:6px 2px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:100}
 .nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;color:var(--stone-gray);font-size:.7rem;font-weight:500;flex:1;min-height:48px;padding:4px 0;border-radius:8px}
@@ -120,6 +127,7 @@ header{background:var(--card-white);padding:16px 20px;border-bottom:1px solid va
   .summary-grid{grid-template-columns:1fr}
   .form-grid{grid-template-columns:1fr}
   .form-grid .full{grid-column:auto}
+  .data-actions{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -238,7 +246,7 @@ header{background:var(--card-white);padding:16px 20px;border-bottom:1px solid va
         <div class="full"><label class="form-label" for="expDate">日期</label><input type="date" id="expDate" class="input-field"></div>
       </div>
       <button class="btn-primary" id="expSubmitBtn" style="margin-top:12px;" onclick="saveExpense()">新增花費</button>
-      <button class="btn-action" id="expCancelBtn" style="width:100%;margin-top:8px;display:none;" onclick="cancelEditExpense()">取消編輯</button>
+      <button class="btn-action" id="expCancelBtn" style="width:100%;margin-top:8px;display:none;" onclick="cancelEditExpense(true)">取消編輯</button>
     </div>
 
     <div class="card">
@@ -248,7 +256,7 @@ header{background:var(--card-white);padding:16px 20px;border-bottom:1px solid va
         <div class="summary-item"><span>每人平均分攤（約台幣）</span><strong id="expensePerPerson">NT$0</strong></div>
       </div>
       <label class="form-label" for="expenseSplitCount">平均分攤人數</label>
-      <input type="number" id="expenseSplitCount" class="input-field" min="1" value="2" oninput="renderExpenseSummary()">
+      <input type="number" id="expenseSplitCount" class="input-field" min="1" value="2" oninput="onSplitCountChange()">
       <div id="expenseBreakdown" class="breakdown"></div>
       <div class="note" style="margin:10px 0 0;">台幣金額依參考匯率估算（1 JPY ≈ 0.215 TWD、1 USD ≈ 32 TWD、1 EUR ≈ 35 TWD、1 KRW ≈ 0.023 TWD），實際以刷卡／換匯金額為準。</div>
     </div>
@@ -280,7 +288,7 @@ header{background:var(--card-white);padding:16px 20px;border-bottom:1px solid va
         <div class="full"><label class="form-label" for="packNote">備註</label><input type="text" id="packNote" class="input-field" placeholder="例：放在隨身包"></div>
       </div>
       <button class="btn-primary" id="packSubmitBtn" style="margin-top:12px;" onclick="savePackingItem()">新增物品</button>
-      <button class="btn-action" id="packCancelBtn" style="width:100%;margin-top:8px;display:none;" onclick="cancelEditPackingItem()">取消編輯</button>
+      <button class="btn-action" id="packCancelBtn" style="width:100%;margin-top:8px;display:none;" onclick="cancelEditPackingItem(true)">取消編輯</button>
     </div>
 
     <div id="packingList"></div>
@@ -288,6 +296,16 @@ header{background:var(--card-white);padding:16px 20px;border-bottom:1px solid va
 
   <!-- 頁籤 6: 工具 -->
   <div id="tab-tools" class="tab-view">
+    <div class="card">
+      <div class="tool-section-title"><i data-lucide="save" style="width:18px;"></i> 資料自動儲存與備份</div>
+      <div class="storage-status" id="storageStatus"><span class="storage-dot"></span><span id="storageStatusText">正在檢查自動儲存狀態…</span></div>
+      <div class="data-actions">
+        <button class="btn-action" onclick="exportData()"><i data-lucide="download" style="width:16px;"></i> 匯出資料 (.json)</button>
+        <button class="btn-action" onclick="document.getElementById('importFileInput').click()"><i data-lucide="upload" style="width:16px;"></i> 匯入資料</button>
+      </div>
+      <input type="file" id="importFileInput" accept=".json,application/json" hidden onchange="importDataFile(this)">
+      <div class="note" style="margin:10px 0 0;">行程編輯、購物、記帳、行李與目前頁籤會自動儲存到此瀏覽器，重新整理後會自動讀回。換裝置或清除瀏覽資料前，建議先匯出備份，之後再用「匯入資料」還原（匯入會覆蓋目前對應資料）。</div>
+    </div>
     <div class="card">
       <div class="tool-section-title"><i data-lucide="cloud-sun" style="width:18px;"></i> 東京冬季穿著參考</div>
       <div class="weather-widget">
@@ -312,8 +330,8 @@ header{background:var(--card-white);padding:16px 20px;border-bottom:1px solid va
     <div class="card">
       <div class="tool-section-title"><i data-lucide="users" style="width:18px;"></i> AA 輕鬆分帳</div>
       <div class="calc-row">
-        <input type="number" id="billTotal" class="input-field" placeholder="總金額 (JPY)" inputmode="decimal" aria-label="總金額日幣">
-        <input type="number" id="billPeople" class="input-field" style="width:110px;flex:none;" placeholder="分攤人數" value="2" min="1" aria-label="分攤人數">
+        <input type="number" id="billTotal" class="input-field" placeholder="總金額 (JPY)" inputmode="decimal" aria-label="總金額日幣" oninput="onBillInput()">
+        <input type="number" id="billPeople" class="input-field" style="width:110px;flex:none;" placeholder="分攤人數" value="2" min="1" aria-label="分攤人數" oninput="onBillInput()">
       </div>
       <button class="btn-primary" onclick="calcSplitBill()">計算每人應付</button>
       <div id="splitResult" style="margin-top:10px;font-size:.92rem;font-weight:600;color:var(--fog-blue);display:none;"></div>
@@ -356,7 +374,7 @@ header{background:var(--card-white);padding:16px 20px;border-bottom:1px solid va
       <div class="note" id="confirmMessage" style="margin:0;"></div>
       <div class="modal-actions">
         <button class="btn-action" onclick="closeConfirm()">取消</button>
-        <button class="btn-danger" onclick="runConfirm()">刪除</button>
+        <button class="btn-danger" id="confirmActionBtn" onclick="runConfirm()">刪除</button>
       </div>
     </div>
   </div>
@@ -366,12 +384,64 @@ header{background:var(--card-white);padding:16px 20px;border-bottom:1px solid va
 
 <script>
 /* ==================== 共用工具 ==================== */
+function getLocalStorage(){
+  try{ return window.localStorage; }catch(e){ return null; }
+}
+/* 部分預覽環境（沙箱 iframe、私密瀏覽等）會封鎖 localStorage，先實際寫入測試一次 */
+var storageAvailable = (function(){
+  var ls = getLocalStorage();
+  if(!ls) return false;
+  try{
+    var probeKey = '__tokyo_trip_storage_probe__';
+    ls.setItem(probeKey, '1');
+    var ok = ls.getItem(probeKey) === '1';
+    ls.removeItem(probeKey);
+    return ok;
+  }catch(e){ return false; }
+})();
+var lastSavedAt = null;
 function storageGet(key, fallback){
-  try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  var ls = getLocalStorage();
+  if(!ls) return fallback;
+  try{ var v = ls.getItem(key); return v ? JSON.parse(v) : fallback; }
   catch(e){ return fallback; }
 }
 function storageSet(key, value){
-  try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){}
+  var ls = getLocalStorage();
+  if(!ls || !storageAvailable){
+    storageAvailable = false;
+    updateStorageStatus();
+    return false;
+  }
+  try{
+    ls.setItem(key, JSON.stringify(value));
+    lastSavedAt = new Date();
+    updateStorageStatus();
+    return true;
+  }catch(e){
+    storageAvailable = false;
+    updateStorageStatus();
+    return false;
+  }
+}
+function updateStorageStatus(){
+  var box = document.getElementById('storageStatus');
+  var text = document.getElementById('storageStatusText');
+  if(!box || !text) return;
+  if(storageAvailable){
+    box.classList.remove('blocked');
+    text.textContent = '自動儲存已啟用' +
+      (lastSavedAt ? ' · 上次儲存 ' + lastSavedAt.toLocaleTimeString('zh-TW', {hour12:false}) : '') +
+      '，重新整理後資料會保留。';
+  }else{
+    box.classList.add('blocked');
+    text.textContent = '此預覽環境封鎖了 localStorage，重新整理後資料可能消失。請在離開前先「匯出資料 (.json)」備份，之後再用「匯入資料」還原。';
+  }
+}
+function saveUiState(){
+  uiState.tab = currentTab;
+  uiState.day = currentDay;
+  return storageSet('my_travel_ui', uiState);
 }
 function escapeHtml(text){
   return String(text == null ? '' : text).replace(/[&<>"']/g, function(c){
@@ -388,8 +458,12 @@ function showToast(msg){
   toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2200);
 }
 var confirmCallback = null;
-function askConfirm(message, callback){
+function askConfirm(message, callback, actionLabel){
   document.getElementById('confirmMessage').textContent = message;
+  var btn = document.getElementById('confirmActionBtn');
+  btn.textContent = actionLabel || '刪除';
+  btn.className = actionLabel ? 'btn-primary' : 'btn-danger';
+  btn.style.width = actionLabel ? 'auto' : '';
   confirmCallback = callback;
   document.getElementById('confirmModal').classList.add('active');
 }
@@ -451,17 +525,31 @@ var shoppingData = storageGet('my_travel_shopping', [
   {id:2,name:"New Balance 990 運動鞋",qty:1,note:"銀座退稅購買",checked:true},
   {id:3,name:"花山烏冬 乾拌麵伴手禮包",qty:3,note:"日本橋店買",checked:false}
 ]);
-var currentDay = 1;
+var TAB_IDS = ['flight','itinerary','shopping','expenses','packing','tools'];
+var uiState = storageGet('my_travel_ui', {});
+if(!uiState || typeof uiState !== 'object' || Array.isArray(uiState)) uiState = {};
+if(!uiState.drafts || typeof uiState.drafts !== 'object' || Array.isArray(uiState.drafts)) uiState.drafts = {};
+var currentTab = TAB_IDS.indexOf(uiState.tab) >= 0 ? uiState.tab : 'flight';
+var currentDay = Math.min(6, Math.max(1, parseInt(uiState.day, 10) || 1));
+uiState.tab = currentTab;
+uiState.day = currentDay;
+var splitCount = Math.max(1, parseInt(storageGet('my_travel_split_count', 2), 10) || 2);
 var editingItem = {day:null,index:null};
 
 /* ==================== 頁籤切換 ==================== */
-function switchTab(tabId, btn){
+function applyTab(tabId){
+  currentTab = TAB_IDS.indexOf(tabId) >= 0 ? tabId : 'flight';
   document.querySelectorAll('.tab-view').forEach(function(el){ el.classList.remove('active'); });
   document.querySelectorAll('.nav-item').forEach(function(el){ el.classList.remove('active'); });
-  document.getElementById('tab-' + tabId).classList.add('active');
+  document.getElementById('tab-' + currentTab).classList.add('active');
+  var btn = document.querySelector('.nav-item[data-tab="' + currentTab + '"]');
   if(btn) btn.classList.add('active');
-  window.scrollTo(0,0);
   refreshIcons();
+}
+function switchTab(tabId, btn){
+  applyTab(tabId);
+  saveUiState();
+  window.scrollTo(0,0);
 }
 
 /* ==================== 行程 ==================== */
@@ -481,7 +569,7 @@ function renderDaySelector(){
     chip.type = 'button';
     chip.className = 'day-chip' + (item.d === currentDay ? ' active' : '');
     chip.textContent = 'D' + item.d + ' ' + item.date;
-    chip.onclick = function(){ currentDay = item.d; renderDaySelector(); renderItinerary(); };
+    chip.onclick = function(){ currentDay = item.d; saveUiState(); renderDaySelector(); renderItinerary(); };
     container.appendChild(chip);
   });
   var info = DAY_INFO[currentDay - 1];
@@ -562,6 +650,7 @@ function addShoppingItem(){
   document.getElementById('shopItemName').value = '';
   document.getElementById('shopItemNote').value = '';
   document.getElementById('shopItemQty').value = '1';
+  clearDraftGroup(SHOP_DRAFT_IDS);
   renderShoppingList();
   showToast('已新增至購物清單');
 }
@@ -615,6 +704,7 @@ function saveExpense(){
   }
   saveExpenseData();
   cancelEditExpense();
+  clearDraftGroup(EXPENSE_DRAFT_IDS);
   renderExpenses();
 }
 function editExpense(id){
@@ -633,7 +723,8 @@ function editExpense(id){
   document.getElementById('expenseFormCard').scrollIntoView({behavior:'smooth',block:'start'});
   document.getElementById('expName').focus();
 }
-function cancelEditExpense(){
+function cancelEditExpense(clearDraft){
+  if(clearDraft) clearDraftGroup(EXPENSE_DRAFT_IDS);
   editingExpenseId = null;
   document.getElementById('expName').value = '';
   document.getElementById('expAmount').value = '';
@@ -654,10 +745,14 @@ function deleteExpense(id){
     showToast('花費已刪除');
   });
 }
+function onSplitCountChange(){
+  splitCount = Math.max(1, parseInt(document.getElementById('expenseSplitCount').value,10) || 1);
+  storageSet('my_travel_split_count', splitCount);
+  renderExpenseSummary();
+}
 function renderExpenseSummary(){
   var totalTWD = expenseData.reduce(function(sum,i){ return sum + expenseToTWD(i); }, 0);
-  var splitCount = Math.max(1, parseInt(document.getElementById('expenseSplitCount').value,10) || 1);
-  try{ localStorage.setItem('my_travel_split_count', String(splitCount)); }catch(e){}
+  splitCount = Math.max(1, parseInt(document.getElementById('expenseSplitCount').value,10) || 1);
   var perPerson = totalTWD / splitCount;
   document.getElementById('expenseTotal').textContent = formatMoney(totalTWD,'TWD');
   document.getElementById('expensePerPerson').textContent = formatMoney(perPerson,'TWD');
@@ -739,6 +834,7 @@ function savePackingItem(){
   }
   savePackingData();
   cancelEditPackingItem();
+  clearDraftGroup(PACKING_DRAFT_IDS);
   renderPackingList();
 }
 function editPackingItem(id){
@@ -755,7 +851,8 @@ function editPackingItem(id){
   document.getElementById('packingFormCard').scrollIntoView({behavior:'smooth',block:'start'});
   document.getElementById('packName').focus();
 }
-function cancelEditPackingItem(){
+function cancelEditPackingItem(clearDraft){
+  if(clearDraft) clearDraftGroup(PACKING_DRAFT_IDS);
   editingPackingId = null;
   document.getElementById('packName').value = '';
   document.getElementById('packQty').value = '1';
@@ -813,11 +910,20 @@ function calcCurrency(from){
     var v2 = parseFloat(twdInput.value);
     jpyInput.value = isNaN(v2) ? '' : Math.round(v2 / JPY_RATE);
   }
+  uiState.jpy = jpyInput.value;
+  uiState.twd = twdInput.value;
+  saveUiState();
+}
+function onBillInput(){
+  uiState.billTotal = document.getElementById('billTotal').value;
+  uiState.billPeople = document.getElementById('billPeople').value;
+  saveUiState();
 }
 function calcSplitBill(){
   var total = parseFloat(document.getElementById('billTotal').value);
   var people = parseInt(document.getElementById('billPeople').value,10);
   var resEl = document.getElementById('splitResult');
+  onBillInput();
   if(isNaN(total) || total <= 0 || isNaN(people) || people <= 0){
     showToast('請輸入有效的金額與人數');
     return;
@@ -826,6 +932,274 @@ function calcSplitBill(){
   var perTWD = Math.ceil(perJPY * JPY_RATE);
   resEl.style.display = 'block';
   resEl.textContent = '每人應付：約 ¥' + perJPY.toLocaleString() + ' JPY（約 NT$ ' + perTWD.toLocaleString() + '）';
+}
+
+/* ==================== 資料備份：匯出 / 匯入 ==================== */
+var SHOP_DRAFT_IDS = ['shopItemName','shopItemQty','shopItemNote'];
+var EXPENSE_DRAFT_IDS = ['expName','expAmount','expCurrency','expPayer','expCategory','expDate'];
+var PACKING_DRAFT_IDS = ['packName','packCategory','packQty','packNote'];
+var ALL_DRAFT_IDS = SHOP_DRAFT_IDS.concat(EXPENSE_DRAFT_IDS, PACKING_DRAFT_IDS);
+
+function clearDraftGroup(ids){
+  ids.forEach(function(id){ delete uiState.drafts[id]; });
+  saveUiState();
+}
+function syncUiFromDom(){
+  ALL_DRAFT_IDS.forEach(function(id){
+    if(id === 'expDate') return; /* 日期預設為今天，不把預設值當草稿存下 */
+    var el = document.getElementById(id);
+    if(!el) return;
+    if(el.value === '') delete uiState.drafts[id];
+    else uiState.drafts[id] = el.value;
+  });
+  var jpy = document.getElementById('jpyInput');
+  var twd = document.getElementById('twdInput');
+  var billTotal = document.getElementById('billTotal');
+  var billPeople = document.getElementById('billPeople');
+  if(jpy) uiState.jpy = jpy.value;
+  if(twd) uiState.twd = twd.value;
+  if(billTotal) uiState.billTotal = billTotal.value;
+  if(billPeople) uiState.billPeople = billPeople.value;
+  uiState.tab = currentTab;
+  uiState.day = currentDay;
+}
+function saveAllData(){
+  syncUiFromDom();
+  var results = [
+    storageSet('my_travel_itinerary', itineraryData),
+    storageSet('my_travel_shopping', shoppingData),
+    storageSet('my_travel_expenses', expenseData),
+    storageSet('my_travel_packing', packingData),
+    storageSet('my_travel_split_count', splitCount),
+    saveUiState()
+  ];
+  return results.indexOf(false) < 0;
+}
+function restoreUiState(clearMissingDrafts){
+  currentTab = TAB_IDS.indexOf(uiState.tab) >= 0 ? uiState.tab : 'flight';
+  currentDay = Math.min(6, Math.max(1, parseInt(uiState.day, 10) || 1));
+  uiState.tab = currentTab;
+  uiState.day = currentDay;
+  document.getElementById('expenseSplitCount').value = splitCount;
+  document.getElementById('jpyInput').value = uiState.jpy || '';
+  document.getElementById('twdInput').value = uiState.twd || '';
+  document.getElementById('billTotal').value = uiState.billTotal || '';
+  document.getElementById('billPeople').value = uiState.billPeople || '2';
+  var draftDefaults = {shopItemQty:'1', packQty:'1', expCurrency:'JPY', expCategory:'餐飲', packCategory:'證件'};
+  ALL_DRAFT_IDS.forEach(function(id){
+    var el = document.getElementById(id);
+    if(!el) return;
+    if(Object.prototype.hasOwnProperty.call(uiState.drafts, id)){
+      el.value = uiState.drafts[id];
+    }else if(clearMissingDrafts && id !== 'expDate'){
+      el.value = draftDefaults[id] || '';
+    }
+  });
+  renderDaySelector();
+  renderItinerary();
+  applyTab(currentTab);
+}
+function bindAutoSaveInputs(){
+  ALL_DRAFT_IDS.forEach(function(id){
+    var el = document.getElementById(id);
+    if(!el) return;
+    var handler = function(){
+      if(el.value === '') delete uiState.drafts[id];
+      else uiState.drafts[id] = el.value;
+      saveUiState();
+    };
+    el.addEventListener('input', handler);
+    el.addEventListener('change', handler);
+  });
+  /* 離開或切到背景前再存一次，避免最後的輸入遺失 */
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'hidden') saveAllData();
+  });
+  window.addEventListener('beforeunload', function(){ saveAllData(); });
+}
+
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function exportData(){
+  syncUiFromDom();
+  var payload = {
+    app: 'tokyo-trip',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    data: {
+      itinerary: itineraryData,
+      shopping: shoppingData,
+      expenses: expenseData,
+      packing: packingData,
+      splitCount: splitCount,
+      ui: uiState
+    }
+  };
+  try{
+    var now = new Date();
+    var filename = 'tokyo-trip-data-' + now.getFullYear() + pad2(now.getMonth() + 1) + pad2(now.getDate()) +
+      '-' + pad2(now.getHours()) + pad2(now.getMinutes()) + '.json';
+    var blob = new Blob([JSON.stringify(payload, null, 2)], {type: 'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    showToast('資料已匯出：' + filename);
+  }catch(e){
+    showToast('匯出失敗，請再試一次');
+  }
+}
+
+function asString(v){ return v == null ? '' : String(v); }
+function asNumber(v, fallback){
+  var n = Number(v);
+  return isFinite(n) ? n : fallback;
+}
+function isPlainObject(v){ return !!v && typeof v === 'object' && !Array.isArray(v); }
+function sanitizeItinerary(raw){
+  if(!isPlainObject(raw)) return null;
+  var out = {}, found = false;
+  for(var d = 1; d <= 6; d++){
+    var arr = raw[d] !== undefined ? raw[d] : raw[String(d)];
+    if(Array.isArray(arr)){
+      found = true;
+      out[d] = arr.filter(isPlainObject).map(function(item){
+        return {name: asString(item.name), address: asString(item.address), transit: asString(item.transit)};
+      });
+    }else{
+      out[d] = defaultItineraryData[d];
+    }
+  }
+  return found ? out : null;
+}
+function sanitizeShopping(raw){
+  if(!Array.isArray(raw)) return null;
+  return raw.filter(isPlainObject).map(function(item, i){
+    return {
+      id: asNumber(item.id, Date.now() + i),
+      name: asString(item.name),
+      qty: Math.max(1, parseInt(item.qty, 10) || 1),
+      note: asString(item.note),
+      checked: !!item.checked
+    };
+  });
+}
+function sanitizeExpenses(raw){
+  if(!Array.isArray(raw)) return null;
+  return raw.filter(isPlainObject).map(function(item, i){
+    return {
+      id: asNumber(item.id, Date.now() + i),
+      name: asString(item.name),
+      amount: asNumber(item.amount, 0),
+      currency: CURRENCY_RATES_TO_TWD[item.currency] ? item.currency : 'JPY',
+      payer: asString(item.payer) || '我',
+      category: asString(item.category) || '其他',
+      date: asString(item.date)
+    };
+  });
+}
+function sanitizePacking(raw){
+  if(!Array.isArray(raw)) return null;
+  return raw.filter(isPlainObject).map(function(item, i){
+    return {
+      id: asNumber(item.id, Date.now() + i),
+      name: asString(item.name),
+      category: asString(item.category) || '其他',
+      qty: Math.max(1, parseInt(item.qty, 10) || 1),
+      note: asString(item.note),
+      packed: !!item.packed
+    };
+  });
+}
+function sanitizeUiState(raw){
+  if(!isPlainObject(raw)) return null;
+  var drafts = {};
+  if(isPlainObject(raw.drafts)){
+    ALL_DRAFT_IDS.forEach(function(id){
+      if(raw.drafts[id] !== undefined) drafts[id] = asString(raw.drafts[id]);
+    });
+  }
+  return {
+    tab: TAB_IDS.indexOf(raw.tab) >= 0 ? raw.tab : 'flight',
+    day: Math.min(6, Math.max(1, parseInt(raw.day, 10) || 1)),
+    jpy: asString(raw.jpy),
+    twd: asString(raw.twd),
+    billTotal: asString(raw.billTotal),
+    billPeople: asString(raw.billPeople) || '2',
+    drafts: drafts
+  };
+}
+function pickField(source, name, legacyKey){
+  if(source[name] !== undefined) return source[name];
+  return source[legacyKey];
+}
+function normalizeImportData(parsed){
+  if(!isPlainObject(parsed)) return null;
+  var source = isPlainObject(parsed.data) ? parsed.data : parsed;
+  var result = {labels: []};
+  var itinerary = sanitizeItinerary(pickField(source, 'itinerary', 'my_travel_itinerary'));
+  if(itinerary){ result.itinerary = itinerary; result.labels.push('行程'); }
+  var shopping = sanitizeShopping(pickField(source, 'shopping', 'my_travel_shopping'));
+  if(shopping){ result.shopping = shopping; result.labels.push('購物清單'); }
+  var expenses = sanitizeExpenses(pickField(source, 'expenses', 'my_travel_expenses'));
+  if(expenses){ result.expenses = expenses; result.labels.push('記帳'); }
+  var packing = sanitizePacking(pickField(source, 'packing', 'my_travel_packing'));
+  if(packing){ result.packing = packing; result.labels.push('行李清單'); }
+  var rawSplit = pickField(source, 'splitCount', 'my_travel_split_count');
+  if(rawSplit !== undefined && isFinite(Number(rawSplit))){
+    result.splitCount = Math.max(1, parseInt(rawSplit, 10) || 1);
+    result.labels.push('分攤人數');
+  }
+  var ui = sanitizeUiState(pickField(source, 'ui', 'my_travel_ui'));
+  if(ui){ result.ui = ui; result.labels.push('頁面狀態'); }
+  return result.labels.length ? result : null;
+}
+function applyImportedData(normalized){
+  if(normalized.itinerary) itineraryData = normalized.itinerary;
+  if(normalized.shopping) shoppingData = normalized.shopping;
+  if(normalized.expenses) expenseData = normalized.expenses;
+  if(normalized.packing) packingData = normalized.packing;
+  if(normalized.splitCount) splitCount = normalized.splitCount;
+  if(normalized.ui) uiState = normalized.ui;
+  editingItem = {day:null, index:null};
+  closeEditModal();
+  cancelEditExpense();
+  cancelEditPackingItem();
+  restoreUiState(true);
+  renderShoppingList();
+  renderExpenses();
+  renderPackingList();
+  saveAllData();
+  showToast(storageAvailable ? '資料匯入完成，已自動儲存' : '資料匯入完成（此環境無法自動儲存，請記得匯出備份）');
+}
+function importDataFile(input){
+  var file = input.files && input.files[0];
+  input.value = '';
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var normalized = null;
+    try{
+      normalized = normalizeImportData(JSON.parse(String(reader.result || '')));
+    }catch(e){
+      showToast('匯入失敗：檔案不是有效的 JSON');
+      return;
+    }
+    if(!normalized){
+      showToast('匯入失敗：找不到可辨識的行程資料');
+      return;
+    }
+    askConfirm(
+      '將匯入「' + file.name + '」中的' + normalized.labels.join('、') + '，並覆蓋目前對應資料。確定繼續？',
+      function(){ applyImportedData(normalized); },
+      '匯入並覆蓋'
+    );
+  };
+  reader.onerror = function(){ showToast('匯入失敗：無法讀取檔案'); };
+  reader.readAsText(file);
 }
 
 /* 點擊 Modal 背景關閉 */
@@ -837,16 +1211,15 @@ document.querySelectorAll('.modal-overlay').forEach(function(overlay){
 
 /* ==================== 初始化 ==================== */
 (function init(){
-  var savedSplit = null;
-  try{ savedSplit = localStorage.getItem('my_travel_split_count'); }catch(e){}
-  document.getElementById('expenseSplitCount').value = savedSplit || 2;
-  renderDaySelector();
-  renderItinerary();
-  renderShoppingList();
   cancelEditExpense();
   cancelEditPackingItem();
+  restoreUiState(false);
+  renderShoppingList();
   renderExpenses();
   renderPackingList();
+  bindAutoSaveInputs();
+  updateStorageStatus();
+  saveAllData();
   refreshIcons();
 })();
 </script>
